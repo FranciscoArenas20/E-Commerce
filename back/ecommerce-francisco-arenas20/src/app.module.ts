@@ -1,12 +1,29 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule } from '@nestjs/common';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { AuthModule } from './modules/auth/auth.module';
+import {ConfigModule, ConfigService} from '@nestjs/config'
+import { typeOrmConfig } from './config/typeorm';
+import {TypeOrmModule} from '@nestjs/typeorm'
 
 
 @Module({
-  imports: [UsersModule, ProductsModule, AuthModule],
-  controllers: [],
-  providers: [],
+  imports: [
+    UsersModule, // Importa el módulo de usuarios para usar sus servicios/repositorios
+    ProductsModule, // Importa el módulo de productos para usar sus servicios/repositorios
+    AuthModule, // Importa el módulo de autenticación para usar sus servicios
+    ConfigModule.forRoot({ // Configura el módulo de variables de entorno
+      isGlobal: true, // Hace que las variables de entorno estén disponibles en toda la app sin reimportar
+      load: [typeOrmConfig] // Carga la configuración personalizada de TypeORM desde el archivo
+    }), 
+    TypeOrmModule.forRootAsync({ // Configura TypeORM de forma asíncrona para usar variables de entorno
+      inject: [ConfigService], // Inyecta ConfigService para poder acceder a las variables de entorno
+      useFactory: (configService: ConfigService) => // Función que retorna la configuración de TypeORM
+        configService.get('typeorm')!, // Obtiene la configuración 'typeorm' que cargamos con load: [typeOrmConfig]
+    })
+  ],
+  controllers: [], // Array vacío porque este módulo principal no tiene controladores propios
+  providers: [], // Array vacío porque este módulo principal no tiene servicios propios
 })
 export class AppModule {}
+ 

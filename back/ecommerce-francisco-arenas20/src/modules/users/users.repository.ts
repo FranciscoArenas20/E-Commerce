@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
+import { IuserNoPassword, IUser } from "src/interfaces/interfaces";
 
 @Injectable()
 export class UsersRepository{
-    private users = [
+    private users: IUser[] = [
   {
-    id: 1,
+    id: '1',
     email: "juan.perez@email.com",
     name: "Juan Pérez",
     password: "password123",
@@ -55,7 +56,69 @@ export class UsersRepository{
   }
 ];
 
-async getUsers(){
-    return this.users;
+getUsers(page: string, limit: string): Omit<IUser,'password'>[] {
+
+    const numPage = Number(page)
+    const numLimit = Number(limit)
+
+    const valuePage = !isNaN(numPage) && numPage > 0 ? numPage : 1
+    const valueLimit = !isNaN(numLimit) && numLimit > 0 ? numLimit : 5
+
+    const start = (valuePage - 1) * valueLimit
+    const end = start + valueLimit
+
+    const usersList = this.users.slice(start, end)
+
+    return usersList.map(({password, ...userNoPassword}) => userNoPassword)
 }
+
+getUserById(id: string): Omit<IUser,'password'> | string{
+
+  const foundUser = this.users.find(user => user.id === id);
+  if(!foundUser) return `No se encontro el usuario con id ${id}`
+
+  const {password, ...userNoPassword} = foundUser;
+  return userNoPassword
+
 }
+
+getUserByEmail(email:string){
+
+  return this.users.find(u => u.email === email)
+  
+
+}
+
+createUser(newUser: any){
+
+  this.users.push({...newUser, id: newUser.email})
+  return newUser.email;
+}
+
+updateUser(userNewData: any, id: string) {
+
+  const foundUser = this.users.find(user => user.id === id);
+  if(!foundUser) return `No se encontro el usuario con id ${id}`
+
+  Object.assign(foundUser, userNewData);
+  return id;
+  
+
+}
+
+deleteUser(id: string){
+
+ const foundIndex = this.users.findIndex(user => user.id === id);
+  if(foundIndex === -1) return `No se encontro el usuario con id ${id}`
+
+  this.users.splice(foundIndex, 1)
+  return id
+}
+
+}
+
+const repo = new UsersRepository
+
+
+
+

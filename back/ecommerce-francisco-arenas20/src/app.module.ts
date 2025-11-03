@@ -1,10 +1,13 @@
-import { Module, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { AuthModule } from './modules/auth/auth.module';
 import {ConfigModule, ConfigService} from '@nestjs/config'
 import { typeOrmConfig } from './config/typeorm';
 import {TypeOrmModule} from '@nestjs/typeorm'
+import { CategoriesModule } from './categories/categories.module';
+import { LoggerMiggleware } from './middlewares/logger.middleware';
+import { OrdersModule } from './orders/orders.module';
 
 
 @Module({
@@ -20,10 +23,20 @@ import {TypeOrmModule} from '@nestjs/typeorm'
       inject: [ConfigService], // Inyecta ConfigService para poder acceder a las variables de entorno
       useFactory: (configService: ConfigService) => // Función que retorna la configuración de TypeORM
         configService.get('typeorm')!, // Obtiene la configuración 'typeorm' que cargamos con load: [typeOrmConfig]
-    })
+    }), CategoriesModule, OrdersModule
   ],
   controllers: [], // Array vacío porque este módulo principal no tiene controladores propios
   providers: [], // Array vacío porque este módulo principal no tiene servicios propios
 })
-export class AppModule {}
+
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(LoggerMiggleware)
+      .forRoutes('*');
+  }
+}
+
+
+
  

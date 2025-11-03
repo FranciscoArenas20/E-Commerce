@@ -10,11 +10,11 @@ export class AuthService{
         return `Get Auth`
     }
 
-    loginUser(email, password){
+    async loginUser(email, password){
 
     if(!email || !password) return 'Debe Introducirse Email y Password'
 
-    const userFind = this.repository.getUserByEmail(email)
+    const userFind = await this.repository.getUserByEmail(email)
     if(!userFind || userFind.password !== password) {
         return 'Credenciales Incorrectas'
     } else return "Inicio de sesion valido (Token)"

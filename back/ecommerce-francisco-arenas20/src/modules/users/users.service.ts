@@ -6,7 +6,7 @@ import { IUser } from "src/interfaces/interfaces";
 export class UsersService{
     constructor(private usersRepository: UsersRepository){}
 
-    getUsers(page: string, limit: string){
+    getUsers(page: number, limit: number){
         return this.usersRepository.getUsers(page, limit)
     }
 
@@ -22,8 +22,8 @@ export class UsersService{
         return this.usersRepository.updateUser(userNewData, id)
     }
 
-    deleteUser(id: string){
-        return this.usersRepository.deleteUser(id)
-    }
+    // deleteUser(id: string){
+    //     return this.usersRepository.deleteUser(id)
+    // }
 
 }

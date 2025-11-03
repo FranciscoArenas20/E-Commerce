@@ -4,7 +4,7 @@ import { NextFunction, Request, Response } from "express";
 @Injectable()
 export class LoggerMiggleware implements NestMiddleware{
     use(req: Request, res: Response, next: NextFunction) {
-        console.log(`Estas ejecutando un metodo ${req.method}`,     
+        console.log(`Estas ejecutando un metodo con MiddleWare desde AppModule ${req.method}`,     
         );
         next();
     }

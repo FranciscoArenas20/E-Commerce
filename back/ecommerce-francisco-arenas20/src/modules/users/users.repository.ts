@@ -1,123 +1,85 @@
 import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { User } from "src/entities/users.entity";
 import { IuserNoPassword, IUser } from "src/interfaces/interfaces";
+import { Repository } from "typeorm";
 
 @Injectable()
 export class UsersRepository{
-    private users: IUser[] = [
-  {
-    id: '1',
-    email: "juan.perez@email.com",
-    name: "Juan Pérez",
-    password: "password123",
-    address: "Calle Principal 123",
-    phone: "+52 555-1234",
-    country: "México",
-    city: "Ciudad de México"
-  },
-  {
-    id: 2,
-    email: "maria.garcia@email.com",
-    name: "María García",
-    password: "securePass456",
-    address: "Avenida Libertad 456",
-    phone: "+52 555-5678",
-    country: "México",
-    city: "Guadalajara"
-  },
-  {
-    id: 3,
-    email: "carlos.lopez@email.com",
-    name: "Carlos López",
-    password: "myPassword789",
-    address: "Boulevard Centro 789",
-    phone: "+52 555-9012",
-    country: undefined,
-    city: undefined
-  },
-  {
-    id: 4,
-    email: "ana.martinez@email.com",
-    name: "Ana Martínez",
-    password: "ana2024pass",
-    address: "Calle Reforma 321",
-    phone: "+52 555-3456",
-    country: "México",
-    city: "Monterrey"
-  },
-  {
-    id: 5,
-    email: "pedro.sanchez@email.com",
-    name: "Pedro Sánchez",
-    password: "pedroSecure!",
-    address: "Avenida Juárez 654",
-    phone: "+52 555-7890",
-    country: "México",
-    city: undefined
-  }
-];
+    constructor(
+      @InjectRepository(User)
+      private readonly usersRepository: Repository<User>,
 
-getUsers(page: string, limit: string): Omit<IUser,'password'>[] {
+    ){};
 
-    const numPage = Number(page)
-    const numLimit = Number(limit)
+async getUsers(page: number, limit: number) {
+   const skip = (page - 1) * limit
+   const users = await this.usersRepository.find({
+    skip: skip,
+    take: limit
+   })
 
-    const valuePage = !isNaN(numPage) && numPage > 0 ? numPage : 1
-    const valueLimit = !isNaN(numLimit) && numLimit > 0 ? numLimit : 5
-
-    const start = (valuePage - 1) * valueLimit
-    const end = start + valueLimit
-
-    const usersList = this.users.slice(start, end)
-
-    return usersList.map(({password, ...userNoPassword}) => userNoPassword)
+   return users.map(({password, ...userNoPassword}) => userNoPassword);
 }
 
-getUserById(id: string): Omit<IUser,'password'> | string{
+async getUserById(id: string) {
 
-  const foundUser = this.users.find(user => user.id === id);
-  if(!foundUser) return `No se encontro el usuario con id ${id}`
+  const foundUser = await this.usersRepository.findOne({
+    where:{id},
+  relations:{
+    orders: true
+  }})
+  if(!foundUser) return `el usuario de id: ${id} no puede ser encontrado`;
 
-  const {password, ...userNoPassword} = foundUser;
+const {password, ...userNoPassword} = foundUser
+
+return userNoPassword
+
+  
+
+}
+
+async getUserByEmail(email:string){
+
+    const findUser = await this.usersRepository.findOneBy({email})
+  return findUser
+  
+
+}
+
+async createUser(user: any){
+
+  const newUser = await this.usersRepository.save(user)
+  const {password, ...userNoPassword} = newUser
   return userNoPassword
-
 }
 
-getUserByEmail(email:string){
+async updateUser(user: any, id: string) {
 
-  return this.users.find(u => u.email === email)
+  await this.usersRepository.update(id, user)
+
+  const updatedUser = await this.usersRepository.findOneBy({id})
+  if (!updatedUser) throw new Error(`No existe el usuario con id ${id}`)
+  const {password, ...userNoPassword} = updatedUser
+
+  return userNoPassword
+  }
+  
   
 
 }
 
-createUser(newUser: any){
+// deleteUser(id: string){
 
-  this.users.push({...newUser, id: newUser.email})
-  return newUser.email;
-}
+//  const foundIndex = this.users.findIndex(user => user.id === id);
+//   if(foundIndex === -1) return `No se encontro el usuario con id ${id}`
 
-updateUser(userNewData: any, id: string) {
+//   this.users.splice(foundIndex, 1)
+//   return id
+// }
 
-  const foundUser = this.users.find(user => user.id === id);
-  if(!foundUser) return `No se encontro el usuario con id ${id}`
 
-  Object.assign(foundUser, userNewData);
-  return id;
-  
 
-}
-
-deleteUser(id: string){
-
- const foundIndex = this.users.findIndex(user => user.id === id);
-  if(foundIndex === -1) return `No se encontro el usuario con id ${id}`
-
-  this.users.splice(foundIndex, 1)
-  return id
-}
-
-}
-
-const repo = new UsersRepository
 
 
 

@@ -10,11 +10,13 @@ export class UsersController{
 
     @Get()
     @UseGuards(AuthGuard)
-    getUsers(@Query('page') page: string, @Query('limit') limit: string){
+    getUsers(@Query('page') page: string, @Query('limit') limit: string) {
 
-
-        return this.usersService.getUsers(page, limit);
-    }
+        if (page && limit) {
+            return this.usersService.getUsers(Number(page), Number(limit))
+        } else {
+            return this.usersService.getUsers(1, 5) 
+        }}
 
     @Get(':id')
     @UseGuards(AuthGuard)
@@ -33,10 +35,10 @@ export class UsersController{
         return this.usersService.updateUser(userNewData, id)
     }
 
-    @Delete(':id')
-    @UseGuards(AuthGuard)
-    deleteUser(@Param('id') id:string){
-        return this.usersService.deleteUser(id)
-    }
+    // @Delete(':id')
+    // @UseGuards(AuthGuard)
+    // deleteUser(@Param('id') id:string){
+    //     return this.usersService.deleteUser(id)
+    // }
 
 }

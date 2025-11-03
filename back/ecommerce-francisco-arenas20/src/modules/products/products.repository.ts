@@ -1,51 +1,80 @@
 import { Injectable } from "@nestjs/common";
+import {data} from '../../utils/data'
+import { Repository } from "typeorm";
+import { Product } from "src/entities/product.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Categories } from "src/entities/category.entity";
+import { find } from "rxjs";
+
+
 
 @Injectable()
 export class ProductsRepository{
-    private products = [
-  {
-    id: 1,
-    name: "Laptop HP Pavilion",
-    description: "Laptop con procesador Intel Core i5, 8GB RAM, 256GB SSD, pantalla 15.6 pulgadas",
-    price: 12999.99,
-    stock: true,
-    imgUrl: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500"
-  },
-  {
-    id: 2,
-    name: "Mouse Logitech MX Master 3",
-    description: "Mouse inalámbrico ergonómico con 7 botones programables y desplazamiento ultra rápido",
-    price: 1299.00,
-    stock: true,
-    imgUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500"
-  },
-  {
-    id: 3,
-    name: "Teclado Mecánico Redragon",
-    description: "Teclado mecánico RGB con switches azules, retroiluminación personalizable",
-    price: 899.50,
-    stock: false,
-    imgUrl: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500"
-  },
-  {
-    id: 4,
-    name: "Monitor Samsung 27 pulgadas",
-    description: "Monitor Full HD 1920x1080, 75Hz, panel IPS, HDMI y DisplayPort",
-    price: 3499.99,
-    stock: true,
-    imgUrl: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500"
-  },
-  {
-    id: 5,
-    name: "Audífonos Sony WH-1000XM4",
-    description: "Audífonos inalámbricos con cancelación de ruido activa, hasta 30 horas de batería",
-    price: 5999.00,
-    stock: false,
-    imgUrl: "https://images.unsplash.com/photo-1545127398-14699f92334b?w=500"
-  }
-];
+  constructor(
+    @InjectRepository(Product)
+    private readonly productsDBRepository: Repository<Product>,
+    @InjectRepository(Categories)
+    private readonly categoresDBRepository: Repository<Categories>){}
 
-    async getProducts(){
-        return this.products
+    async getProducts(page:number, limit: number): Promise<Product[]>{
+
+      const skip = (page - 1) * limit;
+      const products = await this.productsDBRepository.find({
+        relations:{
+          category: true
+        },
+        skip: skip,
+        take: limit,
+
+      })
+        return products;
+        
     }
+
+    async getProduct(id: string){
+      const product = await this.productsDBRepository.findOneBy({id})
+      if (!product){
+        return `Producto con id ${id} no encontrado`
+      }
+      return product
+    }
+
+    async addProducts(){
+
+      const categories = await this.categoresDBRepository.find();
+
+      await Promise.all(
+        data.map(async (element)=> {
+          const category = categories.find((category) => category.name === element.category)
+          if (!category) return `La Categoria ${element.category} no existe`
+          const product = new Product();
+          product.name = element.name;
+          product.description = element.description;
+          product.price = element.price;
+          product.stock = element.stock;
+          product.category = category;
+
+          await this.productsDBRepository
+          .createQueryBuilder()
+          .insert()
+          .into(Product)
+          .values(product)
+          .orUpdate(['description','price','imgUrl','stock'], ['name'])
+          .execute()
+        }))
+          return 'Productos Agregados'
+}
+   
+   async updateProducts(id: string, product: Product){
+
+    const findProduct = await this.productsDBRepository.findOneBy({id})
+    if(!findProduct) return `Producto con id ${id} no fue encontrado`
+
+      await this.productsDBRepository.update(id, product)
+      const updatedProduct = await this.productsDBRepository.findOneBy({id})
+
+      return updatedProduct
+
+
+   }
 }

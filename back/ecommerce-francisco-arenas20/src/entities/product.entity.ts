@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany, JoinColumn } from 'typeorm';
-import { Category } from './category.entity';
+import { Categories } from './category.entity';
 import { OrderDetail } from './order-detail.entity';
 
 @Entity('products')
@@ -7,7 +7,7 @@ export class Product {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', length: 50, nullable: false })
+  @Column({ type: 'varchar', length: 50, nullable: false , unique: true})
   name: string;
 
   @Column({ type: 'text', nullable: false })
@@ -25,9 +25,9 @@ export class Product {
   })
   imgUrl: string;
 
-  @ManyToOne(() => Category, (category) => category.products)
+  @ManyToOne(() => Categories, (categories) => categories.products)
   @JoinColumn({ name: 'category_id' })
-  category: Category;
+  category: Categories;
 
   @ManyToMany(() => OrderDetail, (orderDetail) => orderDetail.products)
   orderDetails: OrderDetail[];

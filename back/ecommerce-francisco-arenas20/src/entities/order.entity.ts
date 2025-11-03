@@ -11,7 +11,7 @@ export class Order {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({ type: 'timestamp' })
   date: Date;
 
   @OneToOne(() => OrderDetail, (orderDetail) => orderDetail.order)

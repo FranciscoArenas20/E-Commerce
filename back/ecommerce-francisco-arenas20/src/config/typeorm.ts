@@ -15,7 +15,7 @@ const config = {
   autoLoadEntities: true,
   logging: false,
   synchronize: true,
-  dropSchema: true, //false en Produccion
+  dropSchema: false, //false en Produccion
 };
 
 export const typeOrmConfig = registerAs("typeorm", () => config);

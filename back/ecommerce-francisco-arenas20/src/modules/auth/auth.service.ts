@@ -10,7 +10,7 @@ export class AuthService{
         return `Get Auth`
     }
 
-    async loginUser(email, password){
+    async loginUser(email: string, password: string){
 
     if(!email || !password) return 'Debe Introducirse Email y Password'
 

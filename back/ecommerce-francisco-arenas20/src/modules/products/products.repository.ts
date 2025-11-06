@@ -1,10 +1,11 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import {data} from '../../utils/data'
 import { Repository } from "typeorm";
 import { Product } from "src/entities/product.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Categories } from "src/entities/category.entity";
 import { find } from "rxjs";
+import { CreateProductDTO } from "./DTO/products.dot";
 
 
 
@@ -15,6 +16,34 @@ export class ProductsRepository{
     private readonly productsDBRepository: Repository<Product>,
     @InjectRepository(Categories)
     private readonly categoresDBRepository: Repository<Categories>){}
+
+    async addNewProduct(product: CreateProductDTO ): Promise<Product>{
+
+     
+    
+      const category = await this.categoresDBRepository.findOneBy({id : product.category})
+      if(!category) throw new BadRequestException("Categoria no encontrada")
+      console.log(category)
+      
+
+      const newProduct = new Product();
+
+      newProduct.category = category
+      newProduct.description = product.description
+      newProduct.name = product.name
+      newProduct.price = product.price
+      newProduct.stock = product.stock
+
+      await this.productsDBRepository.save(newProduct)
+
+      return newProduct
+      
+    }
+
+     // const idProduct = product.id
+
+      // const producto = await this.productsDBRepository.findOne({where: { id : idProduct}})
+      // if(!producto) return `El Producto de id ${idProduct}`
 
     async getProducts(page:number, limit: number): Promise<Product[]>{
 

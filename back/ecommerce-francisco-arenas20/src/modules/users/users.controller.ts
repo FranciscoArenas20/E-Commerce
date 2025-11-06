@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Delete, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Delete, Query, UseGuards, ParseUUIDPipe } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import type { IUser } from "src/interfaces/interfaces";
 import { AuthController } from "../auth/auth.controller";
@@ -9,7 +9,7 @@ export class UsersController{
     constructor(private readonly usersService: UsersService){}
 
     @Get()
-    @UseGuards(AuthGuard)
+    // @UseGuards(AuthGuard)
     getUsers(@Query('page') page: string, @Query('limit') limit: string) {
 
         if (page && limit) {
@@ -20,7 +20,7 @@ export class UsersController{
 
     @Get(':id')
     @UseGuards(AuthGuard)
-    getUserById(@Param('id') id:string){
+    getUserById(@Param('id', ParseUUIDPipe) id:string){
         return this.usersService.getUserById(id)
     }
 

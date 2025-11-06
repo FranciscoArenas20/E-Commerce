@@ -9,5 +9,6 @@ import { Categories } from 'src/entities/category.entity';
   imports:[ TypeOrmModule.forFeature([Categories])],
   controllers: [CategoriesController],
   providers: [CategoriesService, CategoriesRepository],
+  exports: [CategoriesService]
 })
 export class CategoriesModule {}

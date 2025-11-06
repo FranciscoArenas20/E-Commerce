@@ -12,17 +12,28 @@ export class CategoriesRepository {
     ) {}
 
     async getCategories(){
-        return await this.categoriesRepository.find()
+        return await this.categoriesRepository.find({
+            relations: {
+                products: true
+            }
+        })
     }
 
     async addCategories(){
-        await Promise.all(
-            data.map((element: any) =>
-            this.categoriesRepository.createQueryBuilder().insert().into(Categories)
-        .values({name: element.category}).orIgnore().execute() )
-
-
+        const insertPromises = data.map((element: any) =>
+        this.categoriesRepository
+         .createQueryBuilder()
+         .insert()
+         .into(Categories)
+         .values({name: element.category})
+         .orIgnore()
+         .execute()
         )
+
+        await Promise.all(insertPromises)
+
+
+        
         return 'Categorias agregadas'
     }
 

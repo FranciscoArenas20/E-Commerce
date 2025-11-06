@@ -10,7 +10,8 @@ import { Categories } from "src/entities/category.entity";
 @Module({
     imports: [TypeOrmModule.forFeature([Product, Categories])],
     providers:[ProductsService, ProductsRepository],
-    controllers:[ProductsController]
+    controllers:[ProductsController],
+    exports:[ProductsService]
 })
 export class ProductsModule implements NestModule{
     configure(consumer: MiddlewareConsumer) {

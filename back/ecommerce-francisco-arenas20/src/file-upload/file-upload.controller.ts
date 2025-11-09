@@ -1,4 +1,4 @@
-import { Controller, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, FileTypeValidator, MaxFileSizeValidator, Param, ParseFilePipe, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileUploadService } from './file-upload.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -9,8 +9,20 @@ export class FileUploadController {
 
 @Post('uploadImage/:id')
 @UseInterceptors(FileInterceptor('file'))
-async postImage(@Param("id") userID: string, @UploadedFile() file: Express.Multer.File ){
+async postImage(@Param("id") productID: string, @UploadedFile(
+  new ParseFilePipe({
+    validators: [
+      new MaxFileSizeValidator({
+        maxSize: 200000,
+        message: 'Supera el peso máximo de 200kb',
+      }),
+      new FileTypeValidator({
+        fileType: /(\.jpg|\.jpeg|\.png|\.svg|\.webp)/,
+      }),
+    ],
+  }),
+) file: Express.Multer.File ){
 
-    return this.fileUploadService.uploadImage(file)
+    return this.fileUploadService.uploadImage(file, productID)
 }
 }

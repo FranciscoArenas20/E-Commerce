@@ -9,7 +9,7 @@ export class UsersController{
     constructor(private readonly usersService: UsersService){}
 
     @Get()
-    // @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard)
     getUsers(@Query('page') page: string, @Query('limit') limit: string) {
 
         if (page && limit) {

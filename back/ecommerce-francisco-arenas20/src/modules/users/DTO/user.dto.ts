@@ -1,5 +1,6 @@
 import { PickType } from "@nestjs/mapped-types"
-import { IsEmail, IsEmpty, IsNotEmpty, IsNumber, IsOptional, IsString, IsStrongPassword, length, Length } from "class-validator"
+import { IsEmail, IsEmpty, IsNotEmpty, IsNumber, IsOptional, IsString, IsStrongPassword, length, Length, Validate } from "class-validator"
+import { MatchPassword } from "src/decorator/matchPassword.decorator"
 
 
 
@@ -25,6 +26,10 @@ export class CreateUserDTO {
     },
 { message: "Password debe tener una minuscula, una mayuscula, un numero y un simbolo: !@#$%^&* "})
     password: string
+
+    @IsNotEmpty()
+    @Validate(MatchPassword, ['password'])
+    confirmPassword: string
     
     @IsNotEmpty()
     @IsString()

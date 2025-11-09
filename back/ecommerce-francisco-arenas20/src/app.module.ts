@@ -12,6 +12,8 @@ import { CategoriesRepository } from './categories/categories.repository';
 import { CategoriesService } from './categories/categories.service';
 import { ProductsService } from './modules/products/product.service';
 import { FileUploadModule } from './file-upload/file-upload.module';
+import { JwtModule } from '@nestjs/jwt';
+import { enviroment } from './config/enviroment';
 
 
 @Module({
@@ -28,7 +30,11 @@ import { FileUploadModule } from './file-upload/file-upload.module';
       inject: [ConfigService], // Inyecta ConfigService para poder acceder a las variables de entorno
       useFactory: (configService: ConfigService) => // Función que retorna la configuración de TypeORM
         configService.get('typeorm')!, // Obtiene la configuración 'typeorm' que cargamos con load: [typeOrmConfig]
-    }), CategoriesModule, OrdersModule, FileUploadModule
+    }), CategoriesModule, OrdersModule, FileUploadModule, JwtModule.register({
+      global: true,
+      secret: enviroment.JWT_SECRET,
+      signOptions: {expiresIn: '60m'}
+    })
   ],
   controllers: [], // Array vacío porque este módulo principal no tiene controladores propios
   providers: [], // Array vacío porque este módulo principal no tiene servicios propios

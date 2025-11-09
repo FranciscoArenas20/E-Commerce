@@ -1,71 +1,78 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/entities/users.entity";
 import { IuserNoPassword, IUser } from "src/interfaces/interfaces";
 import { Repository } from "typeorm";
 
 @Injectable()
-export class UsersRepository{
-    constructor(
-      @InjectRepository(User)
-      private readonly usersRepository: Repository<User>,
+export class UsersRepository {
+  constructor(
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
 
-    ){};
+  ) { };
 
-async getUsers(page: number, limit: number) {
-   const skip = (page - 1) * limit
-   const users = await this.usersRepository.find({
-    skip: skip,
-    take: limit
-   })
+  async getUsers(page: number, limit: number) {
+    const skip = (page - 1) * limit
+    const users = await this.usersRepository.find({
+      skip: skip,
+      take: limit
+    })
 
-   return users.map(({password, ...userNoPassword}) => userNoPassword);
-}
-
-async getUserById(id: string) {
-
-  const foundUser = await this.usersRepository.findOne({
-    where:{id},
-  relations:{
-    orders: true
-  }})
-  if(!foundUser) return `el usuario de id: ${id} no puede ser encontrado`;
-
-const {password, ...userNoPassword} = foundUser
-
-return userNoPassword
-
-  
-
-}
-
-async getUserByEmail(email:string){
-
-    const findUser = await this.usersRepository.findOneBy({email})
-  return findUser
-  
-
-}
-
-async createUser(user: any){
-
-  const newUser = await this.usersRepository.save(user)
-  const {password, ...userNoPassword} = newUser
-  return userNoPassword
-}
-
-async updateUser(user: any, id: string) {
-
-  await this.usersRepository.update(id, user)
-
-  const updatedUser = await this.usersRepository.findOneBy({id})
-  if (!updatedUser) throw new Error(`No existe el usuario con id ${id}`)
-  const {password, ...userNoPassword} = updatedUser
-
-  return userNoPassword
+    return users.map(({ password, ...userNoPassword }) => userNoPassword);
   }
-  
-  
+
+  async getUserById(id: string) {
+
+    const foundUser = await this.usersRepository.findOne({
+      where: { id },
+      relations: {
+        orders: true
+      }
+    })
+    if (!foundUser) return `el usuario de id: ${id} no puede ser encontrado`;
+
+    const { password, ...userNoPassword } = foundUser
+
+    return userNoPassword
+
+
+
+  }
+
+  async getUserByEmail(email: string) {
+
+    const findUser = await this.usersRepository.findOneBy({ email })
+    return findUser
+
+
+  }
+
+  async createUser(user: any) {
+
+    await this.usersRepository.save(user)
+
+    // const createdUser = await this.usersRepository.findOneBy({ id: user.id })
+    // if (!createdUser) throw new BadRequestException
+
+    // const { password, ...userNoPassword } = createdUser
+
+    const { password, confirmPassword, ...userNoPassword } = user
+    return userNoPassword
+  }
+
+  async updateUser(user: any, id: string) {
+
+    await this.usersRepository.update(id, user)
+
+    const updatedUser = await this.usersRepository.findOneBy({ id })
+    if (!updatedUser) throw new Error(`No existe el usuario con id ${id}`)
+    const { password, ...userNoPassword } = updatedUser
+
+    return userNoPassword
+  }
+
+
 
 }
 

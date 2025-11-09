@@ -1,27 +1,35 @@
 
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { Observable } from 'rxjs';
+import { enviroment } from 'src/config/enviroment';
 
-function validateRequest(request: Request){
 
-    const auth = request.headers['authorization']
-
-    if(!auth) return false
-    
-    const pass = auth.split(' ')[1]
-    const [email, password] = pass.split(':')
-    if(!email || !password) return false
-
-    return true
-}
 
 @Injectable()
 export class AuthGuard implements CanActivate {
+  constructor(private readonly jwtService: JwtService){}
   canActivate(
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
     const request = context.switchToHttp().getRequest();
-    return validateRequest(request);
+
+    const auth = request.headers.authorization
+
+    if(!auth) throw new UnauthorizedException
+
+    const [type, token] = auth.split(" ")
+    if(!token || type !== "Bearer") throw new UnauthorizedException
+
+    try {
+      const payload = this.jwtService.verify(token, {secret: enviroment.JWT_SECRET})
+      request.user = payload
+      return true
+    } catch (error: any) {
+      if(error.name === "TokenExpiredError") throw new UnauthorizedException("Se ha expirado el tiempo del token")
+        else throw new UnauthorizedException("Fallo la verificacion del token")
+      
+    }
   }
 }

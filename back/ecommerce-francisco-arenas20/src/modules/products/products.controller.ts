@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from "@nestjs/common";
 import { ProductsService } from "./product.service";
 import { Product } from "src/entities/product.entity";
-import { CreateProductDTO } from "./DTO/products.dot";
+import { CreateProductDTO } from "./DTO/products.dto";
 
 @Controller('products')
 export class ProductsController {

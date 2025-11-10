@@ -24,6 +24,7 @@ export class AuthGuard implements CanActivate {
 
     try {
       const payload = this.jwtService.verify(token, {secret: enviroment.JWT_SECRET})
+      payload.role = payload.isAdmin === true? 'Admin' : 'User'
       request.user = payload
       return true
     } catch (error: any) {

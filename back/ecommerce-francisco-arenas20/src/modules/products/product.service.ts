@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ProductsRepository } from "./products.repository";
 import { Product } from "src/entities/product.entity";
-import { CreateProductDTO } from "./DTO/products.dot";
+import { CreateProductDTO } from "./DTO/products.dto";
 
 @Injectable()
 export class ProductsService{

@@ -18,10 +18,10 @@ import { enviroment } from './config/enviroment';
 
 @Module({
   imports: [
-    UsersModule, // Importa el módulo de usuarios para usar sus servicios/repositorios
-    ProductsModule, // Importa el módulo de productos para usar sus servicios/repositorios
+    UsersModule, 
+    ProductsModule, 
     AuthModule, 
-    FileUploadModule,// Importa el módulo de autenticación para usar sus servicios
+    FileUploadModule,
     ConfigModule.forRoot({ // Configura el módulo de variables de entorno
       isGlobal: true, // Hace que las variables de entorno estén disponibles en toda la app sin reimportar
       load: [typeOrmConfig] // Carga la configuración personalizada de TypeORM desde el archivo

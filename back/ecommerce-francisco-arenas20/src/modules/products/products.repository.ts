@@ -5,7 +5,7 @@ import { Product } from "src/entities/product.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Categories } from "src/entities/category.entity";
 import { find } from "rxjs";
-import { CreateProductDTO } from "./DTO/products.dot";
+import { CreateProductDTO } from "./DTO/products.dto";
 
 
 

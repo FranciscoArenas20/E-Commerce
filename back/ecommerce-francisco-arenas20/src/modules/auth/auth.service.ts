@@ -51,7 +51,7 @@ export class AuthService{
         if(!comparePassword) throw new BadRequestException("Credenciales Incorrectas")
 
         //4-crear y asignar el 
-        const payload = {email: foundUser.email, name: foundUser.name}
+        const payload = {email: foundUser.email, name: foundUser.name, isAdmin: foundUser.isAdmin}
         const token = this.jwtService.sign(payload)
 
         return {

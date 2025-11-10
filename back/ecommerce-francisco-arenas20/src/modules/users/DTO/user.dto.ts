@@ -1,5 +1,5 @@
 import { PickType } from "@nestjs/mapped-types"
-import { IsEmail, IsEmpty, IsNotEmpty, IsNumber, IsOptional, IsString, IsStrongPassword, length, Length, Validate } from "class-validator"
+import { IsBoolean, IsEmail, IsEmpty, IsNotEmpty, IsNumber, IsOptional, IsString, IsStrongPassword, length, Length, Validate } from "class-validator"
 import { MatchPassword } from "src/decorator/matchPassword.decorator"
 
 
@@ -11,6 +11,10 @@ export class CreateUserDTO {
     @Length(3, 8)
     name: string
 
+    /**
+     * Debe ser un correo
+     * @example 'testo01@algo.com'
+     */
     @IsNotEmpty()
     @IsEmail()
     email: string
@@ -49,6 +53,7 @@ export class CreateUserDTO {
     @IsString()
     @Length(5, 20)
     city: string
+
 }
 
 export class UpdateUserDTO {
@@ -90,6 +95,18 @@ export class UpdateUserDTO {
     @Length(5, 20)
     city: string
 
+    
+
 }
 
-export class LoginDTO extends PickType(CreateUserDTO, ['email', 'password']){}
+export class LoginDTO extends PickType(CreateUserDTO, [
+    /**
+     * Debe ser un correo
+     * @example 'testo01@algo.com'
+     */
+    'email',
+    /**
+     * Debe ser un password
+     * @example 12!@AH
+     */
+     'password']){}

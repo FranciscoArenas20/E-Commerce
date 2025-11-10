@@ -1,15 +1,21 @@
-import { Body, Controller, Get, Param, Post, Put, Delete, Query, UseGuards, ParseUUIDPipe } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Delete, Query, UseGuards, ParseUUIDPipe, HttpCode } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import type { IUser } from "src/interfaces/interfaces";
 import { AuthController } from "../auth/auth.controller";
 import { AuthGuard } from "../auth/guards/auth.guards";
+import { RolesGuard } from "../auth/guards/roles.guard";
+import { Roles } from "src/decorator/roles.decorator";
+import { ApiBearerAuth } from "@nestjs/swagger";
 
 @Controller('users')
 export class UsersController{
     constructor(private readonly usersService: UsersService){}
 
+    @HttpCode(200)
+    @ApiBearerAuth()
     @Get()
-    @UseGuards(AuthGuard)
+    @Roles('Admin')
+    @UseGuards(AuthGuard, RolesGuard)
     getUsers(@Query('page') page: string, @Query('limit') limit: string) {
 
         if (page && limit) {
@@ -19,6 +25,7 @@ export class UsersController{
         }}
 
     @Get(':id')
+    @ApiBearerAuth()
     @UseGuards(AuthGuard)
     getUserById(@Param('id', ParseUUIDPipe) id:string){
         return this.usersService.getUserById(id)

@@ -25,7 +25,7 @@ async function bootstrap() {
 
   SwaggerModule.setup("api", app, document)
   
-  await app.listen(enviroment.PORT);
+  await app.listen(enviroment.PORT || 3000);
   console.log(`Escuchando en el puerto ${enviroment.PORT}`)
   
 }

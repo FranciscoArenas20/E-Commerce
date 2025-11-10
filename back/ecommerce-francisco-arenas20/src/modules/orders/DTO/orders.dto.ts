@@ -1,5 +1,5 @@
 import { ArrayMinSize, IsArray, IsNotEmpty, IsString, IsUUID } from "class-validator"
-import { Product } from "src/entities/product.entity"
+import { Product } from "src/modules/products/Repository/product.entity"
 
 
 export class CreateOrderDto {

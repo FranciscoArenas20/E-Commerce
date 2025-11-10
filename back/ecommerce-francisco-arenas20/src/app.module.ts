@@ -5,13 +5,13 @@ import { AuthModule } from './modules/auth/auth.module';
 import {ConfigModule, ConfigService} from '@nestjs/config'
 import { typeOrmConfig } from './config/typeorm';
 import {TypeOrmModule} from '@nestjs/typeorm'
-import { CategoriesModule } from './categories/categories.module';
+import { CategoriesModule } from './modules/categories/categories.module';
 import { LoggerMiggleware } from './middlewares/logger.middleware';
-import { OrdersModule } from './orders/orders.module';
-import { CategoriesRepository } from './categories/categories.repository';
-import { CategoriesService } from './categories/categories.service';
+import { OrdersModule } from './modules/orders/orders.module';
+import { CategoriesRepository } from './modules/categories/categories.repository';
+import { CategoriesService } from './modules/categories/categories.service';
 import { ProductsService } from './modules/products/product.service';
-import { FileUploadModule } from './file-upload/file-upload.module';
+import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { JwtModule } from '@nestjs/jwt';
 import { enviroment } from './config/enviroment';
 

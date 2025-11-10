@@ -4,7 +4,7 @@ import { FileUploadController } from './file-upload.controller';
 import { CloudinaryConfig } from 'src/config/cloudinary';
 import { FileUploadRepository } from './file-upload.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Product } from 'src/entities/product.entity';
+import { Product } from 'src/modules/products/Repository/product.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Product])],

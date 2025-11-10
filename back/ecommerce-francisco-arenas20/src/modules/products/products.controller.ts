@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { ProductsService } from "./product.service";
-import { Product } from "src/entities/product.entity";
-import { CreateProductDTO } from "./DTO/products.dto";
+import { Product } from "src/modules/products/Repository/product.entity";
+import { CreateProductDTO, UpdateProductDTO } from "./DTO/products.dto";
+import { AuthGuard } from "../auth/guards/auth.guards";
+import { RolesGuard } from "../auth/guards/roles.guard";
 
 @Controller('products')
 export class ProductsController {
@@ -29,14 +31,21 @@ export class ProductsController {
             return this.productsService.getProducts(Number(page), Number(limit))
         } else {
             return this.productsService.getProducts(1, 5) 
-        }}
+    }}
 
     
-
     @Put(':id')
-    updateProducts(@Param('id') id: string, @Body() product: Product){
+    @UseGuards(AuthGuard, RolesGuard)
+    updateProducts(@Param('id') id: string, @Body() product: UpdateProductDTO){
         return this.productsService.updateProducts(id, product)
     }
+
+    @Put('delete/:id')
+    deleteProduct(@Param("id") id: string){
+        return this.productsService.deleteProduct(id)
+    }
+
+    
     
 
 }

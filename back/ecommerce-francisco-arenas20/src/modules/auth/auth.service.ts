@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { ILogin } from "src/interfaces/interfaces";
 import { UsersRepository } from "../users/users.repository";
 import { InjectRepository } from "@nestjs/typeorm";
-import { User } from "src/entities/users.entity";
+
 import { Repository } from "typeorm";
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt";
+import { User } from "../users/Repository/users.entity";
 
 @Injectable()
 export class AuthService{

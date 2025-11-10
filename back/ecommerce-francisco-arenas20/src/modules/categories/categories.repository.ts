@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Categories } from "src/entities/category.entity";
+import { Categories } from "src/modules/categories/Repository/category.entity";
 import { Repository } from "typeorm";
-import {data} from "../utils/data";
+import {data} from "../../utils/data";
 
 @Injectable()
 export class CategoriesRepository {

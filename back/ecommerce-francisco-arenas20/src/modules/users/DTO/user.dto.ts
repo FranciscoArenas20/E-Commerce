@@ -58,12 +58,6 @@ export class CreateUserDTO {
 
 export class UpdateUserDTO {
 
-    @IsEmpty()
-    name: string
-
-    @IsEmpty()
-    email: string
-
     @IsOptional()
     @IsString()
     @Length(8, 15)
@@ -74,26 +68,26 @@ export class UpdateUserDTO {
         minSymbols: 1
     },
 { message: "Password debe tener una minuscula, una mayuscula, un numero y un simbolo: !@#$%^&* "})
-    password: string
+    password?: string
     
     @IsOptional()
     @IsString()
     @Length(3, 80)
-    address: string
+    address?: string
 
     @IsOptional()
     @IsNumber()
-    phone: number
+    phone?: number
 
     @IsOptional()
     @IsString()
     @Length(5, 20)
-    country: string
+    country?: string
 
     @IsOptional()
     @IsString()
     @Length(5, 20)
-    city: string
+    city?: string
 
     
 

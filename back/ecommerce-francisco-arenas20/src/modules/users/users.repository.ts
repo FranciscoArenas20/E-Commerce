@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { User } from "src/entities/users.entity";
-import { IuserNoPassword, IUser } from "src/interfaces/interfaces";
+
 import { Repository } from "typeorm";
+import { User } from "./Repository/users.entity";
 
 @Injectable()
 export class UsersRepository {
@@ -61,15 +61,22 @@ export class UsersRepository {
     return userNoPassword
   }
 
-  async updateUser(user: any, id: string) {
+  async updateUser(user: Partial<User>, id: string) {
 
-    await this.usersRepository.update(id, user)
+    await this.usersRepository.update({id}, user)
 
     const updatedUser = await this.usersRepository.findOneBy({ id })
     if (!updatedUser) throw new Error(`No existe el usuario con id ${id}`)
     const { password, ...userNoPassword } = updatedUser
 
     return userNoPassword
+  }
+
+  async deleteUser(id: string){
+    const foundUser = this.usersRepository.delete({id})
+    if(!foundUser) throw BadRequestException
+
+    return `Usuario con id ${id} ha sido eliminado`
   }
 
 

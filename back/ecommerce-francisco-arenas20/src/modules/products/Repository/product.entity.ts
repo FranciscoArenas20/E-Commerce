@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany, JoinColumn } from 'typeorm';
-import { Categories } from './category.entity';
-import { OrderDetail } from './order-detail.entity';
+import { Categories } from '../../categories/Repository/category.entity';
+import { OrderDetail } from 'src/modules/orders/Repository/order-detail.entity';
+
 
 @Entity('products')
 export class Product {

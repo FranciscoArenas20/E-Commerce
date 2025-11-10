@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import {data} from '../../utils/data'
 import { Repository } from "typeorm";
-import { Product } from "src/entities/product.entity";
+import { Product } from "src/modules/products/Repository/product.entity";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Categories } from "src/entities/category.entity";
+import { Categories } from "src/modules/categories/Repository/category.entity";
 import { find } from "rxjs";
-import { CreateProductDTO } from "./DTO/products.dto";
+import { CreateProductDTO, UpdateProductDTO } from "./DTO/products.dto";
 
 
 
@@ -94,16 +94,25 @@ export class ProductsRepository{
           return 'Productos Agregados'
 }
    
-   async updateProducts(id: string, product: Product){
+   async updateProducts(id: string, product: Partial<Product>){
 
     const findProduct = await this.productsDBRepository.findOneBy({id})
     if(!findProduct) return `Producto con id ${id} no fue encontrado`
 
-      await this.productsDBRepository.update(id, product)
+      await this.productsDBRepository.update({id}, product)
       const updatedProduct = await this.productsDBRepository.findOneBy({id})
 
       return updatedProduct
 
 
+   }
+
+   async deleteProduct(id:string){
+    const foundUser = this.productsDBRepository.findOneBy({id})
+    if (!foundUser) throw new BadRequestException
+
+    this.productsDBRepository.delete({id})
+
+    return `Producto con el id ${id} ha sido eliminado exitosamente`
    }
 }

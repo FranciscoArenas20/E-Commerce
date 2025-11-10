@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Product } from './product.entity';
+import { Product } from '../../products/Repository/product.entity';
 
 @Entity('categories')
 export class Categories {

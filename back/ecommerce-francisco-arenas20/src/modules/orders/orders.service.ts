@@ -13,4 +13,8 @@ getOrder(id: string){
 
     return this.orderRepository.getOrder(id)
 }
+
+async getAllOrders(){
+    return this.orderRepository.getAllOrders()
+}
 }

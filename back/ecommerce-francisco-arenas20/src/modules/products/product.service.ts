@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ProductsRepository } from "./products.repository";
-import { Product } from "src/entities/product.entity";
-import { CreateProductDTO } from "./DTO/products.dto";
+import { Product } from "src/modules/products/Repository/product.entity";
+import { CreateProductDTO, UpdateProductDTO } from "./DTO/products.dto";
 
 @Injectable()
 export class ProductsService{
@@ -23,7 +23,13 @@ export class ProductsService{
         return await this.productsRepository.addProducts()
     }
 
-    updateProducts(id:string, product: Product){
-        return this.productsRepository.updateProducts(id, product)
+    async updateProducts(id:string, product: any){
+        return await this.productsRepository.updateProducts(id, product)
     }
+
+    async deleteProduct(id:string){
+        return await this.productsRepository.deleteProduct(id)
+    }
+
+
 }

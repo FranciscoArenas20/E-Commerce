@@ -3,7 +3,7 @@ import { CategoriesService } from './categories.service';
 import { CategoriesController } from './categories.controller';
 import { CategoriesRepository } from './categories.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Categories } from 'src/entities/category.entity';
+import { Categories } from 'src/modules/categories/Repository/category.entity';
 
 @Module({
   imports:[ TypeOrmModule.forFeature([Categories])],

@@ -1,10 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { OrderDetail } from "src/entities/order-detail.entity";
-import { Order } from "src/entities/order.entity";
-import { Product } from "src/entities/product.entity";
-import { User } from "src/entities/users.entity";
+
+import { Order } from "src/modules/orders/Repository/order.entity";
+import { Product } from "src/modules/products/Repository/product.entity";
+
 import { Repository } from "typeorm";
+import { OrderDetail } from "./Repository/order-detail.entity";
+import { User } from "../users/Repository/users.entity";
 
 @Injectable()
 export class OrdersRepository{
@@ -86,6 +88,10 @@ export class OrdersRepository{
             return `Orden con id ${id} no encontrada`
         }
         return order
+    }
+
+    async getAllOrders(){
+        return this.orderDBRepository.find()
     }
         
     }

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { FileUploadRepository } from './file-upload.repository';
 import { Repository } from 'typeorm';
-import { Product } from 'src/entities/product.entity';
+import { Product } from 'src/modules/products/Repository/product.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()

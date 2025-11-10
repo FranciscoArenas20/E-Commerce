@@ -1,5 +1,5 @@
+import { Order } from 'src/modules/orders/Repository/order.entity';
 import {Column, Entity, OneToMany, PrimaryGeneratedColumn} from 'typeorm'
-import { Order } from './order.entity';
 
 
 

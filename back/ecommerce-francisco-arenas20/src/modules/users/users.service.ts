@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { UsersRepository } from "./users.repository";
-import { IUser } from "src/interfaces/interfaces";
+
 
 @Injectable()
 export class UsersService{
@@ -22,8 +22,8 @@ export class UsersService{
         return this.usersRepository.updateUser(userNewData, id)
     }
 
-    // deleteUser(id: string){
-    //     return this.usersRepository.deleteUser(id)
-    // }
+    deleteUser(id: string){
+        return this.usersRepository.deleteUser(id)
+    }
 
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { FileUploadRepository } from './file-upload.repository';
 import { Repository } from 'typeorm';
 import { Product } from 'src/modules/products/Repository/product.entity';
@@ -16,6 +16,9 @@ export class FileUploadService {
         if(!product) throw new NotFoundException
 
 
+        if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !(process.env.CLOUDINARY_API_SECRET || process.env.CLOUDINARE_API_SECRET)) {
+          throw new ServiceUnavailableException('La carga de im?genes requiere configurar Cloudinary.');
+        }
         const response = await this.fileUploadRepository.uploadImage(file)
 
         product.imgUrl = response.secure_url

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, ConflictException } from "@nestjs/common";
 import {data} from '../../utils/data'
 import { Repository } from "typeorm";
 import { Product } from "src/modules/products/Repository/product.entity";
@@ -61,9 +61,9 @@ export class ProductsRepository{
     }
 
     async getProduct(id: string){
-      const product = await this.productsDBRepository.findOneBy({id})
+      const product = await this.productsDBRepository.findOne({where:{id},relations:{category:true}})
       if (!product){
-        return `Producto con id ${id} no encontrado`
+        throw new NotFoundException('Producto no encontrado')
       }
       return product
     }
@@ -99,7 +99,13 @@ export class ProductsRepository{
     const findProduct = await this.productsDBRepository.findOneBy({id})
     if(!findProduct) return `Producto con id ${id} no fue encontrado`
 
-      await this.productsDBRepository.update({id}, product)
+      const { category, ...fields } = product as any;
+      if (category) {
+        const found = await this.categoresDBRepository.findOneBy({id: category});
+        if (!found) throw new BadRequestException('Categor?a no encontrada');
+        fields.category = found;
+      }
+      await this.productsDBRepository.update({id}, fields)
       const updatedProduct = await this.productsDBRepository.findOneBy({id})
 
       return updatedProduct
@@ -108,10 +114,10 @@ export class ProductsRepository{
    }
 
    async deleteProduct(id:string){
-    const foundUser = this.productsDBRepository.findOneBy({id})
+    const foundUser = await this.productsDBRepository.findOneBy({id})
     if (!foundUser) throw new BadRequestException
 
-    this.productsDBRepository.delete({id})
+    await this.productsDBRepository.delete({id}).catch(() => { throw new ConflictException('Producto vinculado a pedidos; establece su stock en cero para retirarlo.'); })
 
     return `Producto con el id ${id} ha sido eliminado exitosamente`
    }

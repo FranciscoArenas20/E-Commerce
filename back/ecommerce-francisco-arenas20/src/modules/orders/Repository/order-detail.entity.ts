@@ -12,6 +12,9 @@ export class OrderDetail {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
   price: number;
 
+  @Column({type: 'jsonb', nullable: true})
+  items: {id: string; name: string; price: number; quantity: number}[];
+
   @OneToOne(() => Order, (order) => order.orderDetail)
   @JoinColumn({ name: 'order_id' })
   order: Order;

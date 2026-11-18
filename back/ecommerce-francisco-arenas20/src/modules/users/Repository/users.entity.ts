@@ -18,7 +18,7 @@ export class User {
   @Column({ type: 'varchar', length: 60, nullable: false })
   password: string;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'double precision', nullable: true })
   phone: number;
 
   @Column({ type: 'varchar', length: 50, nullable: true })

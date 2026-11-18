@@ -51,12 +51,13 @@ export class AuthService{
         if(!comparePassword) throw new BadRequestException("Credenciales Incorrectas")
 
         //4-crear y asignar el 
-        const payload = {email: foundUser.email, name: foundUser.name, isAdmin: foundUser.isAdmin}
+        const payload = {sub: foundUser.id, email: foundUser.email, name: foundUser.name, isAdmin: foundUser.isAdmin}
         const token = this.jwtService.sign(payload)
 
         return {
             message: "Usuario Loggueado",
-            token: token
+            token: token,
+            user: { id: foundUser.id, name: foundUser.name, email: foundUser.email, isAdmin: foundUser.isAdmin }
         }
 
 

@@ -1,20 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { OrdersRepository } from './orders.repository';
-
 @Injectable()
 export class OrdersService {
-constructor(private readonly orderRepository : OrdersRepository){}
-
-addOrder(userId: string, products: any){
-    return this.orderRepository.addOrder(userId,products)
-}
-
-getOrder(id: string){
-
-    return this.orderRepository.getOrder(id)
-}
-
-async getAllOrders(){
-    return this.orderRepository.getAllOrders()
-}
+ constructor(private readonly repository:OrdersRepository) {}
+ addOrder(id:string,products:any){return this.repository.addOrder(id,products)}
+ getOrder(id:string,userId?:string){return this.repository.getOrder(id,userId)}
+ getAllOrders(userId?:string){return this.repository.getAllOrders(userId)}
 }

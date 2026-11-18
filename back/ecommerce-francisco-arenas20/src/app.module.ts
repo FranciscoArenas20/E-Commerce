@@ -52,6 +52,7 @@ export class AppModule implements NestModule, OnApplicationBootstrap {
   }
 
   async onApplicationBootstrap() {
+   if (process.env.SEED_ON_START !== "true") return;
    await this.categoriesService.addCategories();
    console.log("Categorias cargadas")
    await this.productService.addProducts() 

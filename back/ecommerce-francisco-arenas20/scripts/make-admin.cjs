@@ -1,0 +1,3 @@
+require('dotenv').config({path:'.env.development',quiet:true});
+const {Client}=require('pg');
+(async()=>{const email=process.argv[2];if(!email)throw new Error('Uso: node scripts/make-admin.cjs correo');const db=new Client({connectionString:process.env.DATABASE_URL});await db.connect();try{const r=await db.query('UPDATE users SET "isAdmin"=true WHERE email=$1 RETURNING id',[email]);if(!r.rowCount)throw new Error('Primero registra esa cuenta en Orbita.');console.log('Administrador habilitado. Vuelve a iniciar sesi?n.');}finally{await db.end()}})().catch(e=>{console.error(e.message);process.exitCode=1});

@@ -1,3 +1,6 @@
+import { OwnerGuard } from '../auth/guards/owner.guard';
+import { CreateUserDTO } from './DTO/user.dto';
+import * as bcrypt from 'bcrypt';
 import { Body, Controller, Get, Param, Post, Put, Delete, Query, UseGuards, ParseUUIDPipe, HttpCode } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { AuthController } from "../auth/auth.controller";
@@ -26,24 +29,26 @@ export class UsersController{
 
     @Get(':id')
     @ApiBearerAuth()
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, OwnerGuard)
     getUserById(@Param('id', ParseUUIDPipe) id:string){
         return this.usersService.getUserById(id)
     }
 
     @Post()
-    createNewUser(@Body() newUser: any){
-        return this.usersService.createNewUser(newUser)
+    @Roles('Admin')
+    @UseGuards(AuthGuard, RolesGuard)
+    async createNewUser(@Body() newUser: CreateUserDTO){
+        return this.usersService.createNewUser({...newUser, password: await bcrypt.hash(newUser.password, 10)})
     }
 
     @Put(':id')
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, OwnerGuard)
     updateUser(@Body() userNewData: UpdateUserDTO, @Param('id') id:string){
         return this.usersService.updateUser(userNewData, id)
     }
 
     @Delete(':id')
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, OwnerGuard)
     deleteUser(@Param('id') id:string){
         return this.usersService.deleteUser(id)
     }

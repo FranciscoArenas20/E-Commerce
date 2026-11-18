@@ -1,3 +1,5 @@
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../../decorator/roles.decorator';
 import { Controller, FileTypeValidator, MaxFileSizeValidator, Param, ParseFilePipe, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileUploadService } from './file-upload.service';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -9,7 +11,8 @@ export class FileUploadController {
 
 
 @Post('uploadImage/:id')
-@UseGuards(AuthGuard)
+@Roles('Admin')
+@UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(FileInterceptor('file'))
 async postImage(@Param("id") productID: string, @UploadedFile(
   new ParseFilePipe({
@@ -19,7 +22,7 @@ async postImage(@Param("id") productID: string, @UploadedFile(
         message: 'Supera el peso máximo de 200kb',
       }),
       new FileTypeValidator({
-        fileType: /(\.jpg|\.jpeg|\.png|\.svg|\.webp)/,
+        fileType: /^image\/(jpeg|png|webp)$/,
       }),
     ],
   }),

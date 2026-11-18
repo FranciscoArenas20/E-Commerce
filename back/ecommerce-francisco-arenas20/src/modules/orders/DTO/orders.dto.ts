@@ -1,16 +1,10 @@
-import { ArrayMinSize, IsArray, IsNotEmpty, IsString, IsUUID } from "class-validator"
-import { Product } from "src/modules/products/Repository/product.entity"
-
-
+import { Type } from 'class-transformer';
+import { ArrayMinSize, ArrayMaxSize, IsArray, IsInt, IsOptional, IsUUID, Min, Max, ValidateNested } from 'class-validator';
+export class OrderProductDto {
+ @IsUUID() id: string;
+ @IsOptional() @IsInt() @Min(1) @Max(999) quantity?: number;
+}
 export class CreateOrderDto {
-
-    @IsNotEmpty()
-    @IsString()
-    @IsUUID()
-    id: string
-
-
-    @IsArray()
-    @ArrayMinSize(1)
-    products: Partial<Product[]>
+ @IsUUID() id: string;
+ @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ValidateNested({each:true}) @Type(() => OrderProductDto) products: OrderProductDto[];
 }

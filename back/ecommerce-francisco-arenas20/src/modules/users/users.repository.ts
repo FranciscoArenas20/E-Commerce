@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, ConflictException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
+import * as bcrypt from 'bcrypt';
 import { Repository } from "typeorm";
 import { User } from "./Repository/users.entity";
 
@@ -30,7 +31,7 @@ export class UsersRepository {
         orders: true
       }
     })
-    if (!foundUser) return `el usuario de id: ${id} no puede ser encontrado`;
+    if (!foundUser) throw new NotFoundException('Usuario no encontrado');
 
     const { password, ...userNoPassword } = foundUser
 
@@ -63,6 +64,7 @@ export class UsersRepository {
 
   async updateUser(user: Partial<User>, id: string) {
 
+    if (user.password) user.password = await bcrypt.hash(user.password, 10);
     await this.usersRepository.update({id}, user)
 
     const updatedUser = await this.usersRepository.findOneBy({ id })
@@ -73,10 +75,10 @@ export class UsersRepository {
   }
 
   async deleteUser(id: string){
-    const foundUser = this.usersRepository.delete({id})
-    if(!foundUser) throw BadRequestException
-
-    return `Usuario con id ${id} ha sido eliminado`
+    const foundUser = await this.usersRepository.findOneBy({id});
+    if (!foundUser) throw new NotFoundException('Usuario no encontrado');
+    await this.usersRepository.delete({id}).catch(() => { throw new ConflictException('Esta cuenta tiene pedidos asociados y no se puede eliminar.'); });
+    return { message: 'Cuenta eliminada' }
   }
 
 

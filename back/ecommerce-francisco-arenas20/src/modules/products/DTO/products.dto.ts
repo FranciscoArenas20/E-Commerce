@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID } from "class-validator"
+import { Min, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID } from "class-validator"
 import { Categories } from "src/modules/categories/Repository/category.entity"
 
 
@@ -14,10 +14,12 @@ export class CreateProductDTO {
 
     @IsNotEmpty()
     @IsNumber()
+    @Min(0)
     "price": number
 
     @IsNotEmpty()
-    @IsNumber()
+    @IsInt()
+    @Min(0)
     "stock": number
 
     @IsNotEmpty()
@@ -37,10 +39,12 @@ export class UpdateProductDTO {
 
     @IsOptional()
     @IsNumber()
+    @Min(0)
     "price"?: number
 
     @IsOptional()
-    @IsNumber()
+    @IsInt()
+    @Min(0)
     "stock"?: number
 
     @IsOptional()
